@@ -1,0 +1,733 @@
+
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Turntable Brands: AI Overview Competitive Analysis</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Chosen Palette: Calm Harmony Neutrals -->
+    <!-- Application Structure Plan: A dashboard-style, single-page application is used to present the complex competitive analysis in a non-linear, explorable format. The structure is thematic, divided into an Overview Dashboard, and deep dives into Residential, Commercial, and Display markets, concluding with actionable Strategic Recommendations. This design prioritizes user-driven exploration over the linear structure of the source report. Key interactions include toggling geographic data (AUS vs. USA) on charts and content blocks, allowing for direct comparison and quicker synthesis of the core findings, such as the stark market differences. -->
+    <!-- Visualization & Content Choices: Report Info: AI Overview Share of Voice % -> Goal: Compare -> Viz: Interactive Bar Charts (Chart.js) -> Interaction: User-controlled toggles to switch between USA/AUS data, dynamically updating charts and text. Justification: Bar charts provide clear, at-a-glance comparisons of market dominance. The interactivity directly addresses the report's core narrative of contrasting geographic performance. Report Info: SWOT/Messaging -> Goal: Inform -> Viz: Styled HTML Cards (Tailwind) -> Interaction: Static display. Justification: Cards break down qualitative text into digestible, scannable blocks. Report Info: Strategic Recommendations -> Goal: Organize/Action -> Viz: Tabbed Interface (HTML/JS) -> Interaction: Click to switch between recommendation categories. Justification: Tabs organize actionable advice into clear, focused sections. -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #F8F7F4;
+            color: #333333;
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 40vh;
+            max-height: 450px;
+        }
+        .small-chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 450px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 45vh;
+            max-height: 400px;
+        }
+        .nav-link {
+            transition: color 0.3s ease;
+        }
+        .nav-link.active {
+            color: #3B82F6;
+            font-weight: 600;
+        }
+        .btn {
+            transition: background-color 0.3s, color 0.3s;
+        }
+        .btn-active {
+            background-color: #3B82F6 !important;
+            color: #FFFFFF !important;
+        }
+        .swot-quadrant {
+            border: 1px solid #e5e7eb;
+            border-radius: 0.75rem;
+            padding: 1.5rem;
+            background-color: #fafafa;
+        }
+        code {
+            background-color: #e5e7eb;
+            color: #4b5563;
+            padding: 0.2em 0.4em;
+            margin: 0;
+            font-size: 85%;
+            border-radius: 3px;
+            font-family: monospace;
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <header class="bg-white/80 backdrop-blur-lg sticky top-0 z-50 shadow-sm">
+        <nav class="container mx-auto px-6 py-3 flex justify-between items-center">
+            <h1 class="text-xl font-bold text-gray-800">AI Overview Analysis</h1>
+            <div class="hidden md:flex flex-wrap justify-center space-x-6">
+                <a href="#dashboard" class="nav-link text-gray-600 hover:text-blue-500">Dashboard</a>
+                <a href="#markets" class="nav-link text-gray-600 hover:text-blue-500">Markets</a>
+                <a href="#topics" class="nav-link text-gray-600 hover:text-blue-500">Topics</a>
+                <a href="#content" class="nav-link text-gray-600 hover:text-blue-500">Content</a>
+                <a href="#opportunities" class="nav-link text-gray-600 hover:text-blue-500">Opportunities</a>
+                <a href="#insights" class="nav-link text-gray-600 hover:text-blue-500">Insights</a>
+                <a href="#recommendations" class="nav-link text-gray-600 hover:text-blue-500">Strategy</a>
+            </div>
+        </nav>
+    </header>
+
+    <main class="container mx-auto p-4 md:p-8">
+
+        <section id="dashboard" class="py-12 md:py-16 text-center">
+            <h2 class="text-3xl md:text-4xl font-bold mb-4 text-gray-800">Competitive Landscape Dashboard</h2>
+            <p class="max-w-3xl mx-auto text-gray-600 mb-10">
+                This dashboard provides a high-level overview of brand visibility within Google's AI Overviews. The primary metric, "AI Overview Share of Voice," estimates the percentage of relevant searches in which a brand appears as an authoritative source.
+            </p>
+            <div class="space-y-12">
+                <div class="bg-white p-6 rounded-xl shadow-lg overflow-x-auto">
+                    <h3 class="text-xl font-semibold mb-4 text-left">AI Overview Visibility Ranking</h3>
+                    <table class="w-full text-left">
+                        <thead class="bg-gray-50">
+                            <tr>
+                                <th class="p-3 font-semibold text-sm">Rank</th>
+                                <th class="p-3 font-semibold text-sm">Brand</th>
+                                <th class="p-3 font-semibold text-sm">Sector</th>
+                                <th class="p-3 font-semibold text-sm">Market</th>
+                                <th class="p-3 font-semibold text-sm">Share of Voice (%)</th>
+                            </tr>
+                        </thead>
+                        <tbody id="rankingTableBody" class="divide-y divide-gray-200">
+                        </tbody>
+                    </table>
+                </div>
+                <div class="bg-white p-6 rounded-xl shadow-lg overflow-x-auto">
+                    <h3 class="text-xl font-semibold mb-4 text-left">Competitive Feature Matrix</h3>
+                    <table class="w-full text-left">
+                        <thead class="bg-gray-50">
+                            <tr>
+                                <th class="p-3 font-semibold text-sm">Brand</th>
+                                <th class="p-3 font-semibold text-sm text-center">Surface Mount</th>
+                                <th class="p-3 font-semibold text-sm text-center">UL Certified</th>
+                                <th class="p-3 font-semibold text-sm text-center">Published Pricing</th>
+                                <th class="p-3 font-semibold text-sm text-center">"Made in USA" Focus</th>
+                                <th class="p-3 font-semibold text-sm">Warranty</th>
+                            </tr>
+                        </thead>
+                        <tbody id="featureMatrixBody" class="divide-y divide-gray-200">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <hr class="my-12 border-gray-200">
+        
+        <section id="markets">
+            <div id="residential" class="py-12 md:py-16">
+                <div class="text-center mb-10">
+                    <h2 class="text-3xl md:text-4xl font-bold mb-4 text-gray-800">Residential Market Deep Dive</h2>
+                    <p class="max-w-3xl mx-auto text-gray-600">
+                        The residential market reveals a tale of two continents. In Australia, the narrative is about practical problem-solving, whereas the U.S. market is dominated by themes of national pride and anti-bureaucracy. Use the buttons below to compare the competitive landscape in each region.
+                    </p>
+                </div>
+                <div class="text-center mb-8">
+                    <button id="res-aus-btn" class="btn bg-white border border-gray-300 text-gray-700 font-semibold py-2 px-4 rounded-lg shadow-sm hover:bg-gray-100 mr-2">Australia</button>
+                    <button id="res-us-btn" class="btn bg-white border border-gray-300 text-gray-700 font-semibold py-2 px-4 rounded-lg shadow-sm hover:bg-gray-100">USA</button>
+                </div>
+                <div class="bg-white p-6 rounded-xl shadow-lg">
+                     <h3 id="residential-chart-title" class="text-xl font-semibold mb-4 text-center"></h3>
+                    <div class="chart-container">
+                        <canvas id="residentialChart"></canvas>
+                    </div>
+                    <div id="residential-insights" class="mt-6 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+                </div>
+            </div>
+    
+            <div id="commercial" class="py-12 md:py-16">
+                <div class="text-center mb-10">
+                    <h2 class="text-3xl md:text-4xl font-bold mb-4 text-gray-800">Commercial & Industrial Arena</h2>
+                    <p class="max-w-3xl mx-auto text-gray-600">
+                        In the B2B space, engineering expertise, ROI, and safety are paramount. Australian Turntables demonstrates strong thought leadership in its home market through authoritative content, but faces established global competitors in the U.S.
+                    </p>
+                </div>
+                 <div class="text-center mb-8">
+                    <button id="com-aus-btn" class="btn bg-white border border-gray-300 text-gray-700 font-semibold py-2 px-4 rounded-lg shadow-sm hover:bg-gray-100 mr-2">Australia</button>
+                    <button id="com-us-btn" class="btn bg-white border border-gray-300 text-gray-700 font-semibold py-2 px-4 rounded-lg shadow-sm hover:bg-gray-100">USA</button>
+                </div>
+                <div class="bg-white p-6 rounded-xl shadow-lg">
+                    <h3 id="commercial-chart-title" class="text-xl font-semibold mb-4 text-center"></h3>
+                    <div class="chart-container">
+                        <canvas id="commercialChart"></canvas>
+                    </div>
+                    <div id="commercial-insights" class="mt-6 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+                </div>
+            </div>
+    
+            <div id="display" class="py-12 md:py-16">
+                <div class="text-center mb-10">
+                    <h2 class="text-3xl md:text-4xl font-bold mb-4 text-gray-800">Display & Photo Booth Sector</h2>
+                    <p class="max-w-3xl mx-auto text-gray-600">
+                        This niche market is shifting from hardware sales to integrated business solutions. This presents a unique challenge, highlighted by a critical strategic vulnerability for the Spinsy brand name.
+                    </p>
+                </div>
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-center">
+                    <div class="bg-white p-6 rounded-xl shadow-lg">
+                        <h3 class="text-xl font-semibold mb-4">The "Total Solution" Ecosystem</h3>
+                        <p class="text-gray-600 mb-4">Competitors like MotorStreet360 don't just sell turntables; they sell a complete vehicle photography workflow that integrates hardware, software, lighting, and dealership inventory systems.</p>
+                        <div class="space-y-4">
+                            <div class="flex items-center bg-blue-50 p-3 rounded-lg"><span class="text-blue-500 text-2xl mr-4">⚙️</span><span>Hardware (Turntable)</span></div>
+                            <div class="text-center font-bold text-gray-500">+</div>
+                            <div class="flex items-center bg-green-50 p-3 rounded-lg"><span class="text-green-500 text-2xl mr-4">💡</span><span>Lighting & Studio Setup</span></div>
+                            <div class="text-center font-bold text-gray-500">+</div>
+                            <div class="flex items-center bg-purple-50 p-3 rounded-lg"><span class="text-purple-500 text-2xl mr-4">💻</span><span>Control & Publishing Software</span></div>
+                            <div class="text-center font-bold text-gray-500">=</div>
+                             <div class="flex items-center bg-yellow-50 p-3 rounded-lg"><span class="text-yellow-500 text-2xl mr-4">📈</span><span>Faster Vehicle Sales (Business Outcome)</span></div>
+                        </div>
+                    </div>
+                    <div class="bg-red-50 border-l-4 border-red-500 p-6 rounded-xl shadow-lg">
+                        <h3 class="text-xl font-semibold text-red-800 mb-2">CRITICAL THREAT: Brand Name Collision</h3>
+                        <p class="text-red-700">
+                            The name "Spinsy" is dangerously similar to terms used for low-cost, unrelated products like party photo booths and record players. An AI generating an overview could easily confuse the high-end Spinsy car turntable with these products, catastrophically damaging brand perception and perceived value. This is the most significant strategic vulnerability identified.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <hr class="my-12 border-gray-200">
+
+        <section id="topics" class="py-12 md:py-16">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl md:text-4xl font-bold mb-4 text-gray-800">AI Overview Hot Topics & Keywords</h2>
+                <p class="max-w-3xl mx-auto text-gray-600">
+                    This section identifies the key search topics and the specific long-tail keywords that frequently trigger AI Overviews. Understanding these is crucial for creating content that gets featured.
+                </p>
+            </div>
+            <div class="space-y-8">
+                <div class="bg-white p-6 rounded-xl shadow-lg">
+                    <h3 class="text-xl font-semibold mb-2">Topic 1: Cost & Pricing Transparency</h3>
+                    <p class="text-gray-600 mb-4">Users want clear, upfront pricing information. AI Overviews prioritize sources that provide concrete numbers, including installation and shipping costs.</p>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <h4 class="font-semibold text-gray-800">Most Relevant Brands:</h4>
+                            <ul class="list-disc list-inside text-gray-700 mt-2">
+                                <li><strong>CarTurner (USA):</strong> Dominant due to clear, tiered USD pricing on their website.</li>
+                                <li><strong>Spinsy (AUS):</strong> Visible in Australia, but pricing is available on request, not published.</li>
+                            </ul>
+                        </div>
+                        <div>
+                            <h4 class="font-semibold text-gray-800">Winning Message:</h4>
+                            <p class="text-gray-700 mt-2">"Our turntables start at $15,600 USD. Here's what's included." This directness builds trust and provides the AI with factual data to present.</p>
+                        </div>
+                    </div>
+                    <div class="mt-4 pt-4 border-t border-gray-200">
+                         <h4 class="font-semibold text-gray-800">Example Search Keywords (Long-tails):</h4>
+                         <ul class="list-disc list-inside text-gray-700 mt-2 text-sm space-y-1">
+                            <li><code>cost of turntable installation in melbourne</code></li>
+                            <li><code>driveway turntable price usa</code></li>
+                            <li><code>how much is a spinsy turntable</code></li>
+                         </ul>
+                    </div>
+                </div>
+                <div class="bg-white p-6 rounded-xl shadow-lg">
+                    <h3 class="text-xl font-semibold mb-2">Topic 2: Installation & Permitting</h3>
+                    <p class="text-gray-600 mb-4">A major friction point for customers is the complexity of installation. AI Overviews look for content that simplifies this process and addresses bureaucratic hurdles.</p>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <h4 class="font-semibold text-gray-800">Most Relevant Brands:</h4>
+                            <ul class="list-disc list-inside text-gray-700 mt-2">
+                                <li><strong>CarTurner (USA):</strong> Excels with its "No Permits Required" messaging.</li>
+                                <li><strong>Spinsy (AUS):</strong> Strong with "No Civil Works / One-Day Install" message.</li>
+                            </ul>
+                        </div>
+                        <div>
+                            <h4 class="font-semibold text-gray-800">Winning Message:</h4>
+                            <p class="text-gray-700 mt-2">"Avoid the headache of permits and excavation. Our surface-mounted design installs in a single day." This message directly addresses user fears of cost overruns and delays.</p>
+                        </div>
+                    </div>
+                     <div class="mt-4 pt-4 border-t border-gray-200">
+                         <h4 class="font-semibold text-gray-800">Example Search Keywords (Long-tails):</h4>
+                         <ul class="list-disc list-inside text-gray-700 mt-2 text-sm space-y-1">
+                            <li><code>car turntable no permit required</code></li>
+                            <li><code>turntable for driveway without digging</code></li>
+                            <li><code>how to solve difficult driveway access with a turntable in sydney</code></li>
+                         </ul>
+                    </div>
+                </div>
+                <div class="bg-white p-6 rounded-xl shadow-lg">
+                    <h3 class="text-xl font-semibold mb-2">Topic 3: Engineering & Reliability (Safety/Warranty)</h3>
+                    <p class="text-gray-600 mb-4">For both residential and commercial buyers, trust in the engineering is paramount. AI Overviews feature brands that provide specific, verifiable claims about safety and durability.</p>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <h4 class="font-semibold text-gray-800">Most Relevant Brands:</h4>
+                            <ul class="list-disc list-inside text-gray-700 mt-2">
+                                <li><strong>Carousel USA:</strong> Leads with "UL-Approved Electronics" and a 3-year warranty.</li>
+                                <li><strong>Australian Turntables:</strong> High authority from its 40-year legacy and detailed technical blogs.</li>
+                            </ul>
+                        </div>
+                        <div>
+                            <h4 class="font-semibold text-gray-800">Winning Message:</h4>
+                            <p class="text-gray-700 mt-2">"Our system is UL Certified for safety and backed by the industry's strongest 3-year warranty, giving you peace of mind." Specific certifications are powerful trust signals for AI.</p>
+                        </div>
+                    </div>
+                     <div class="mt-4 pt-4 border-t border-gray-200">
+                         <h4 class="font-semibold text-gray-800">Example Search Keywords (Long-tails):</h4>
+                         <ul class="list-disc list-inside text-gray-700 mt-2 text-sm space-y-1">
+                            <li><code>best residential turntable for narrow driveways in australia</code></li>
+                            <li><code>ul certified car turntable for home garage</code></li>
+                            <li><code>heavy vehicle turntable for construction sites safety standards</code></li>
+                         </ul>
+                    </div>
+                </div>
+                 <div class="bg-white p-6 rounded-xl shadow-lg">
+                    <h3 class="text-xl font-semibold mb-2">Topic 4: Business ROI & Efficiency (Commercial)</h3>
+                    <p class="text-gray-600 mb-4">In the B2B space, decisions are driven by financial outcomes. AI Overviews highlight content that quantifies the business impact of a turntable.</p>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <h4 class="font-semibold text-gray-800">Most Relevant Brands:</h4>
+                            <ul class="list-disc list-inside text-gray-700 mt-2">
+                                <li><strong>Australian Turntables:</strong> Excels with case studies showing quantifiable improvements like "112% increase in truck cycle times."</li>
+                                <li><strong>MotorStreet360:</strong> Dominates the display sector with claims like "pays for itself in 4 months."</li>
+                            </ul>
+                        </div>
+                        <div>
+                            <h4 class="font-semibold text-gray-800">Winning Message:</h4>
+                            <p class="text-gray-700 mt-2">"By optimizing truck movements, our client reduced loading times by over 50%, leading to significant fuel and labor savings." Concrete data is key.</p>
+                        </div>
+                    </div>
+                     <div class="mt-4 pt-4 border-t border-gray-200">
+                         <h4 class="font-semibold text-gray-800">Example Search Keywords (Long-tails):</h4>
+                         <ul class="list-disc list-inside text-gray-700 mt-2 text-sm space-y-1">
+                            <li><code>how to improve warehouse loading dock efficiency with a turntable</code></li>
+                            <li><code>roi calculator for truck turntable</code></li>
+                            <li><code>vehicle turntable for logistics optimization case studies</code></li>
+                         </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <hr class="my-12 border-gray-200">
+
+        <section id="content" class="py-12 md:py-16">
+             <div class="text-center mb-12">
+                <h2 class="text-3xl md:text-4xl font-bold mb-4 text-gray-800">Top Performing Content in AI Overviews</h2>
+                <p class="max-w-3xl mx-auto text-gray-600">
+                    Analysis of the specific URLs and video content that are most frequently cited by AI Overviews. AI Overviews pull from the most authoritative and data-rich pages, which include detailed product landing pages, in-depth case studies, and blog posts.
+                </p>
+            </div>
+            <div class="space-y-12">
+                <div class="bg-white p-6 rounded-xl shadow-lg">
+                    <h3 class="text-xl font-semibold mb-4">AI Overview & Video Content</h3>
+                    <p class="text-gray-600 mb-6">While text-based content is primary, AI Overviews are increasingly incorporating video summaries, especially for "how-to" and installation-related queries. The most effective videos are concise, professionally produced, and clearly demonstrate a process or benefit.</p>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                        <div class="bg-gray-50 p-4 rounded-lg">
+                            <h4 class="font-semibold text-gray-800 mb-2">Most Relevant Video Topic: Installation Process</h4>
+                            <p class="text-sm text-gray-600 mb-2">Time-lapse or narrated videos showing the installation from start to finish are highly effective. They demystify the process and build customer confidence.</p>
+                            <p class="text-sm text-gray-600"><strong>Leading Brand:</strong> CarTurner has multiple customer-shot and professional videos on YouTube showcasing the simplicity of their surface-mount installation, which reinforces their "No Permits" message.</p>
+                        </div>
+                        <div class="bg-gray-50 p-4 rounded-lg">
+                            <h4 class="font-semibold text-gray-800 mb-2">Opportunity: "Day in the Life" Case Studies</h4>
+                            <p class="text-sm text-gray-600 mb-2">Video testimonials showing how a turntable solves a real-world problem (e.g., a homeowner easily turning their car on a steep, narrow driveway) are highly persuasive.</p>
+                            <p class="text-sm text-gray-600"><strong>Opportunity for AT/Spinsy:</strong> Creating "Real Australian Homes" video case studies would be a powerful asset to dominate local AI Overviews for problem-solving queries.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-white p-6 rounded-xl shadow-lg overflow-x-auto">
+                    <h3 class="text-xl font-semibold mb-4">Top Performing URLs (Blogs & Landing Pages)</h3>
+                    <table class="w-full text-left">
+                        <thead class="bg-gray-50">
+                            <tr>
+                                <th class="p-3 font-semibold text-sm">Brand</th>
+                                <th class="p-3 font-semibold text-sm">URL / Page Title</th>
+                                <th class="p-3 font-semibold text-sm">Long-tail Keyword de Análisis</th>
+                                <th class="p-3 font-semibold text-sm">Share of Voice (%)</th>
+                            </tr>
+                        </thead>
+                        <tbody id="urlTableBody" class="divide-y divide-gray-200">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <hr class="my-12 border-gray-200">
+
+        <section id="opportunities" class="py-12 md:py-16">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl md:text-4xl font-bold mb-4 text-gray-800">Content Strategy & Opportunities</h2>
+                <p class="max-w-3xl mx-auto text-gray-600">
+                    Recommendations for new content pillars and optimizations for existing pages to capture untapped search potential and improve ranking within AI Overviews.
+                </p>
+            </div>
+            <div class="space-y-12">
+                <div class="bg-white p-6 rounded-xl shadow-lg">
+                    <h3 class="text-xl font-semibold mb-4">Untapped AI Overview Topic Recommendations</h3>
+                    <p class="text-gray-600 mb-6">These are high-potential topic areas, based on emerging trends and gaps in the current competitive landscape, that AT & Spinsy can own with proactive content creation.</p>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div class="bg-gray-50 p-4 rounded-lg">
+                            <h4 class="font-semibold text-gray-800 mb-2">1. The EV Revolution: Weight & Charging</h4>
+                            <p class="text-sm text-gray-600 mb-3">Electric vehicles are significantly heavier than their combustion counterparts. This creates a new set of engineering concerns for customers. Content addressing this directly will build authority and trust.</p>
+                            <h5 class="text-sm font-semibold text-gray-700">Example Keywords:</h5>
+                            <ul class="list-disc list-inside text-gray-600 mt-1 text-sm space-y-1">
+                                <li><code>best car turntable for heavy electric vehicle</code></li>
+                                <li><code>driveway turntable weight capacity for Tesla Model X</code></li>
+                                <li><code>car turntable with integrated EV charging</code></li>
+                            </ul>
+                        </div>
+                        <div class="bg-gray-50 p-4 rounded-lg">
+                            <h4 class="font-semibold text-gray-800 mb-2">2. Advanced Architectural Integration</h4>
+                            <p class="text-sm text-gray-600 mb-3">Move beyond "luxury" to target architects and designers with specific, technical content. This positions AT as a collaborative partner, not just a supplier.</p>
+                            <h5 class="text-sm font-semibold text-gray-700">Example Keywords:</h5>
+                            <ul class="list-disc list-inside text-gray-600 mt-1 text-sm space-y-1">
+                                <li><code>integrating turntable into minimalist garage design</code></li>
+                                <li><code>hidden car turntable for heritage homes</code></li>
+                                <li><code>turntable drainage and waterproofing details for architects</code></li>
+                            </ul>
+                        </div>
+                        <div class="bg-gray-50 p-4 rounded-lg">
+                            <h4 class="font-semibold text-gray-800 mb-2">3. Direct Competitor Comparisons</h4>
+                            <p class="text-sm text-gray-600 mb-3">High-intent buyers actively search for comparisons. Creating fair, detailed, and data-driven comparison pages can capture this audience at the final decision-making stage.</p>
+                            <h5 class="text-sm font-semibold text-gray-700">Example Keywords:</h5>
+                            <ul class="list-disc list-inside text-gray-600 mt-1 text-sm space-y-1">
+                                <li><code>Spinsy vs CarTurner comparison</code></li>
+                                <li><code>surface mount vs in-pit turntable pros and cons</code></li>
+                                <li><code>Carousel USA alternative australia</code></li>
+                            </ul>
+                        </div>
+                        <div class="bg-white p-6 rounded-xl shadow-lg">
+                    <h3 class="text-xl font-semibold mb-4">Content Optimization for Underperforming Pages</h3>
+                    <p class="text-gray-600 mb-6">The following pages are already appearing in AI Overviews but have significant potential to improve their ranking and Share of Voice with targeted content enhancements.</p>
+                    <div id="optimization-container" class="space-y-6">
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <hr class="my-12 border-gray-200">
+
+        <section id="insights" class="py-12 md:py-16">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl md:text-4xl font-bold mb-4 text-gray-800">Strategic Insights & Data</h2>
+                <p class="max-w-3xl mx-auto text-gray-600">
+                    Quantitative analysis to guide digital and brand strategy. These visualizations break down customer intent, messaging effectiveness, and the overall strategic landscape.
+                </p>
+            </div>
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+                <div class="bg-white p-6 rounded-xl shadow-lg">
+                    <h3 class="text-xl font-semibold mb-2 text-center">Search Intent Analysis</h3>
+                    <p class="text-sm text-gray-500 text-center mb-4">Understanding the 'why' behind user searches.</p>
+                    <div class="small-chart-container">
+                        <canvas id="intentChart"></canvas>
+                    </div>
+                </div>
+                 <div class="bg-white p-6 rounded-xl shadow-lg">
+                    <h3 class="text-xl font-semibold mb-2 text-center">U.S. Messaging Resonance Score</h3>
+                    <p class="text-sm text-gray-500 text-center mb-4">How well brand messages align with U.S. cultural drivers.</p>
+                    <div class="small-chart-container">
+                        <canvas id="resonanceChart"></canvas>
+                    </div>
+                </div>
+            </div>
+            <div class="mt-12 bg-white p-6 rounded-xl shadow-lg">
+                <h3 class="text-xl font-semibold mb-6 text-center">Visual SWOT Analysis: AT & Spinsy</h3>
+                <div id="swot-container" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                </div>
+            </div>
+        </section>
+
+        <hr class="my-12 border-gray-200">
+
+        <section id="recommendations" class="py-12 md:py-16">
+            <div class="text-center mb-10">
+                <h2 class="text-3xl md:text-4xl font-bold mb-4 text-gray-800">Strategic Recommendations</h2>
+                <p class="max-w-3xl mx-auto text-gray-600">
+                    Actionable roadmap for content, website optimization, and brand strategy to build and maintain a leading position in Google's AI Overviews.
+                </p>
+            </div>
+            <div class="bg-white rounded-xl shadow-lg p-6">
+                <div class="border-b border-gray-200">
+                    <nav class="-mb-px flex space-x-6" id="strategy-tabs">
+                        <button data-tab="aus" class="strategy-tab whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm border-blue-500 text-blue-600">Australian Market</button>
+                        <button data-tab="us" class="strategy-tab whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300">U.S. Market</button>
+                        <button data-tab="brand" class="strategy-tab whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300">Brand & Website</button>
+                    </nav>
+                </div>
+                <div id="strategy-content" class="pt-6">
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="bg-white mt-16 border-t">
+        <div class="container mx-auto px-6 py-4 text-center text-gray-500">
+            <p>&copy; 2025 AI Overview Competitive Analysis (Residential & Other Segments). For demonstration purposes only.</p>
+        </div>
+    </footer>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const data = {
+        rankings: [
+            { rank: 1, brand: "CarTurner", sector: "Residential", market: "USA", voice: 75 },
+            { rank: 2, brand: "Australian Turntables", sector: "Commercial", market: "Australia", voice: 70 },
+            { rank: 3, brand: "MotorStreet360 + Carousel USA", sector: "Vehicle Display", market: "USA", voice: 65 },
+            { rank: 4, brand: "Carousel USA", sector: "Residential", market: "USA", voice: 60 },
+            { rank: 5, brand: "Spinsy", sector: "Residential", market: "Australia", voice: 55 },
+            { rank: 6, brand: "Spacepark Global", sector: "Commercial", market: "Australia", voice: 40 },
+            { rank: 7, brand: "Brilex / Bumat", sector: "Commercial", market: "USA", voice: 35 },
+            { rank: 8, brand: "Australian Turntables (via Rotoquip)", sector: "Commercial", market: "USA", voice: 20 },
+            { rank: 9, brand: "Australian Turntables / Spinsy", sector: "Residential", market: "USA", voice: 5 },
+        ],
+        featureMatrix: [
+            { brand: "Spinsy / AT", surface: true, ul: false, pricing: false, usa: false, warranty: "Varies" },
+            { brand: "CarTurner", surface: true, ul: false, pricing: true, usa: true, warranty: "1 Year" },
+            { brand: "Carousel USA", surface: false, ul: true, pricing: false, usa: true, warranty: "3 Years" },
+            { brand: "Spacepark Global", surface: false, ul: false, pricing: false, usa: false, warranty: "Varies" },
+        ],
+        topUrls: [
+            { brand: "AT", url: "turntables.com.au/car-turntable/", title: "Car Turntable (Product Page)", keyword: "car turntable for home garage australia", voice: 85 },
+            { brand: "Spinsy", url: "spinsy.com.au/", title: "Homepage / Product Page", keyword: "spinsy turntable cost australia", voice: 80 },
+            { brand: "AT", url: "turntables.com.au/blog/a-comprehensive-guide-on-car-turntables/", title: "Blog: A Comprehensive Guide...", keyword: "how do car turntables work", voice: 78 },
+            { brand: "Spinsy", url: "spinsy.com.au/blog/how-much-does-it-cost-to-convert-a-garage-a-complete-cost-guide-to-transforming-your-space/", title: "Blog: How much does it cost...", keyword: "cost to convert garage with turntable", voice: 70 },
+            { brand: "AT", url: "turntables.com.au/truck-lorry-turntables/", title: "Truck & Lorry Turntables", keyword: "heavy duty truck turntable for loading dock", voice: 65 },
+        ],
+        optimizations: [
+             {
+                url: "turntables.com.au/blog/a-comprehensive-guide-on-car-turntables/",
+                voice: 78,
+                topic: "Informational & Technical",
+                recommendations: [
+                    "<strong>Embed a 'How It Works' Video:</strong> Add a short, animated video explaining the core mechanics (e.g., pin-gear vs. friction drive) to increase engagement and time on page.",
+                    "<strong>Add a Downloadable Spec Sheet:</strong> Offer a PDF version of the guide's key technical details for architects and engineers to download, capturing high-quality leads.",
+                    "<strong>Include a Comparison Table:</strong> Add a table that compares the features, pros, and cons of different turntable models (e.g., residential vs. commercial, in-pit vs. surface mount)."
+                ]
+            },
+            {
+                url: "spinsy.com.au/blog/how-much-does-it-cost-to-convert-a-garage-a-complete-cost-guide-to-transforming-your-space/",
+                voice: 70,
+                topic: "Cost & Budgeting",
+                recommendations: [
+                    "<strong>Add a Comparative Cost Table:</strong> Include a table that compares the cost of a Spinsy turntable against other common garage conversion costs (e.g., adding a home office, gym).",
+                    "<strong>Incorporate an ROI Narrative:</strong> Frame the cost not just as an expense, but as an investment in property value and daily convenience. Add testimonials focused on these benefits.",
+                    "<strong>Create a Downloadable Budgeting Worksheet:</strong> Offer a PDF checklist for users planning a garage conversion to capture leads and provide tangible value."
+                ]
+            }
+        ],
+        residential: {
+            aus: { title: "AI Overview Share of Voice: Residential - Australia", labels: ["Spinsy / AT", "Spacepark Global"], values: [55, 40], insights: [{ brand: "Spinsy", message: "Clear USP of 'no civil works' and problem-solving focus are major strengths.", icon: "💡" }, { brand: "Spacepark Global", message: "Positions as a trusted local manufacturer targeting architects and builders.", icon: "🏢" }, { brand: "Market Focus", message: "Competition is based on pragmatic problem-solving (tight spaces, safety) rather than patriotism.", icon: "🎯" }] },
+            us: { title: "AI Overview Share of Voice: Residential - USA", labels: ["CarTurner", "Carousel USA", "Spinsy / AT"], values: [75, 60, 5], insights: [{ brand: "CarTurner", message: "Dominant messaging of '#1 in Sales', 'Made in USA', and 'No Permits Required' resonates strongly.", icon: "🇺🇸" }, { brand: "Carousel USA", message: "Focuses on technical superiority with UL certification and the industry's best warranty.", icon: "🛡️" }, { brand: "AT / Spinsy", message: "Virtually invisible due to lack of localized messaging and pricing.", icon: "📉" }] }
+        },
+        commercial: {
+            aus: { title: "AI Overview Share of Voice: Commercial - Australia", labels: ["Australian Turntables", "Spacepark Global"], values: [70, 40], insights: [{ brand: "Australian Turntables", message: "High-authority case studies with clear ROI metrics (e.g., '112% increase in truck cycle times') establishes thought leadership.", icon: "🏆" }, { brand: "REVOLVA Service", message: "Unique rental offering for temporary construction projects demonstrates market understanding and flexibility.", icon: "🔄" }, { brand: "Spacepark Global", message: "Strong local competitor emphasizing Australian manufacturing and custom solutions for loading docks.", icon: "🇦🇺" }] },
+            us: { title: "AI Overview Share of Voice: Commercial - USA", labels: ["Brilex / Bumat", "AT (via Rotoquip)"], values: [35, 20], insights: [{ brand: "Brilex / Bumat", message: "Compete on 'Made in USA' (Brilex) and immense global history and capacity (Bumat).", icon: "🌎" }, { brand: "AT (via Rotoquip)", message: "Market presence is diluted through partnerships, fragmenting brand authority in AI Overviews.", icon: "🔗" }, { brand: "Market Focus", message: "Customers seek partners for 'logistical nightmares', not just hardware suppliers.", icon: "🤝" }] }
+        },
+        recommendations: {
+            aus: ["<strong>Double Down on Spinsy's Convenience:</strong> Create video content showcasing the one-day installation process.", "<strong>Develop Total Cost of Ownership Content:</strong> Quantify the savings of a Spinsy vs. traditional in-pit turntables.", "<strong>Create 'Real Australian Homes' Case Studies:</strong> Develop narrative content solving specific, relatable problems."],
+            us: ["<strong>Localize Messaging Immediately:</strong> Reframe 'no civil works' to 'no permits, no digging' for the U.S. audience.", "<strong>Establish U.S. Pricing & Warranty:</strong> Publish transparent USD pricing and offer a competitive U.S.-based warranty.", "<strong>Build U.S.-Based Credibility:</strong> Seek UL certification and actively collect testimonials from U.S. customers."],
+            brand: ["<strong>Mitigate Spinsy Brand Damage:</strong> Create content to disambiguate the brand from low-cost photo booths.", "<strong>Launch a Technical Resource Hub:</strong> Offer downloadable CAD files and spec sheets to capture professional leads.", "<strong>Geographic Localization:</strong> Use hreflang tags and create a dedicated U.S. section of the website."]
+        },
+        keywordIntent: {
+            labels: ["Commercial Investigation (45%)", "Informational (30%)", "Transactional (20%)", "Navigational (5%)"],
+            values: [45, 30, 20, 5]
+        },
+        messagingResonance: {
+            labels: ["'Made in USA'", "'No Permits'", "Tech Superiority", "Warranty", "Value Pricing"],
+            datasets: [
+                { label: 'CarTurner', data: [90, 95, 60, 50, 85], fill: true, backgroundColor: 'rgba(255, 99, 132, 0.2)', borderColor: 'rgb(255, 99, 132)' },
+                { label: 'Carousel USA', data: [80, 40, 90, 90, 40], fill: true, backgroundColor: 'rgba(54, 162, 235, 0.2)', borderColor: 'rgb(54, 162, 235)' },
+                { label: 'Spinsy / AT', data: [10, 70, 75, 30, 20], fill: true, backgroundColor: 'rgba(75, 192, 192, 0.2)', borderColor: 'rgb(75, 192, 192)'}
+            ]
+        },
+        swot: {
+            strengths: ["Clear Spinsy Product Innovation", "Strong Engineering Legacy (40+ years)", "High-Authority Commercial Content"],
+            weaknesses: ["Lack of U.S.-Specific Messaging", "No Published Pricing (Key Disadvantage)", "Critical 'Spinsy' Brand Name Collision"],
+            opportunities: ["Create U.S. Localized Content", "Target Luxury/Architectural Segment", "Form Strategic 'Total Solution' Partnerships"],
+            threats: ["Dominance of U.S. Competitors", "Consumer Skepticism/Perception", "Rise of 'Total Solution' Ecosystems"]
+        }
+    };
+
+    function renderTable(tbodyId, data, rowRenderer) {
+        const tbody = document.getElementById(tbodyId);
+        if (!tbody) return;
+        tbody.innerHTML = '';
+        data.forEach(item => {
+            const row = document.createElement('tr');
+            row.className = 'hover:bg-gray-50';
+            row.innerHTML = rowRenderer(item);
+            tbody.appendChild(row);
+        });
+    }
+
+    renderTable('rankingTableBody', data.rankings, item => `
+        <td class="p-3 text-sm font-medium text-gray-700">${item.rank}</td>
+        <td class="p-3 text-sm text-gray-900 font-semibold">${item.brand}</td>
+        <td class="p-3 text-sm text-gray-600">${item.sector}</td>
+        <td class="p-3 text-sm text-gray-600">${item.market}</td>
+        <td class="p-3 text-sm font-bold text-blue-600">${item.voice}%</td>
+    `);
+    
+    const checkmark = '<span class="text-green-500 font-bold text-lg">✓</span>';
+    const cross = '<span class="text-red-500 font-bold text-lg">✗</span>';
+    renderTable('featureMatrixBody', data.featureMatrix, item => `
+        <td class="p-3 text-sm text-gray-900 font-semibold">${item.brand}</td>
+        <td class="p-3 text-sm text-center">${item.surface ? checkmark : cross}</td>
+        <td class="p-3 text-sm text-center">${item.ul ? checkmark : cross}</td>
+        <td class="p-3 text-sm text-center">${item.pricing ? checkmark : cross}</td>
+        <td class="p-3 text-sm text-center">${item.usa ? checkmark : cross}</td>
+        <td class="p-3 text-sm">${item.warranty}</td>
+    `);
+
+    renderTable('urlTableBody', data.topUrls, item => `
+        <td class="p-3 text-sm text-gray-900 font-semibold">${item.brand}</td>
+        <td class="p-3 text-sm text-gray-600"><a href="https://${item.url}" target="_blank" class="text-blue-600 hover:underline">${item.title}</a></td>
+        <td class="p-3 text-sm text-gray-600"><code>${item.keyword}</code></td>
+        <td class="p-3 text-sm font-bold text-blue-600">${item.voice}%</td>
+    `);
+    
+    const optimizationContainer = document.getElementById('optimization-container');
+    if (optimizationContainer) {
+        optimizationContainer.innerHTML = data.optimizations.map(item => `
+            <div class="border-b border-gray-200 pb-4">
+                <p class="font-semibold text-gray-800">URL: <a href="https://${item.url}" target="_blank" class="text-blue-600 hover:underline">${item.url}</a></p>
+                <p class="text-sm text-gray-500">Current Voice: ${item.voice}% | Topic: ${item.topic}</p>
+                <h5 class="text-sm font-semibold text-gray-700 mt-3">Recommendations:</h5>
+                <ul class="list-disc list-inside text-gray-600 mt-1 text-sm space-y-1">
+                    ${item.recommendations.map(rec => `<li>${rec}</li>`).join('')}
+                </ul>
+            </div>
+        `).join('');
+    }
+
+
+    let residentialChart, commercialChart, intentChart, resonanceChart;
+
+    function createInsightCard(insight) {
+        return `<div class="bg-gray-50 p-4 rounded-lg"><p class="font-semibold text-gray-800 mb-1 flex items-center"><span class="text-xl mr-2">${insight.icon}</span> ${insight.brand}</p><p class="text-sm text-gray-600">${insight.message}</p></div>`;
+    }
+    
+    function createBarChart(ctx, labels, values) {
+        return new Chart(ctx, { type: 'bar', data: { labels: labels, datasets: [{ label: 'AI Overview Share of Voice', data: values, backgroundColor: 'rgba(59, 130, 246, 0.7)', borderColor: 'rgba(59, 130, 246, 1)', borderWidth: 1, borderRadius: 5 }] }, options: { responsive: true, maintainAspectRatio: false, indexAxis: 'y', scales: { x: { beginAtZero: true, max: 100, ticks: { callback: value => value + '%' } }, y: { grid: { display: false } } }, plugins: { legend: { display: false }, tooltip: { callbacks: { label: context => ` ${context.dataset.label}: ${context.raw}%` } } } } });
+    }
+
+    function updateChart(chart, labels, values) {
+        chart.data.labels = labels;
+        chart.data.datasets[0].data = values;
+        chart.update();
+    }
+
+    function setupMarketSection(chartId, insightsId, titleId, ausBtnId, usBtnId, dataKey, chartInstance) {
+        const ctx = document.getElementById(chartId).getContext('2d');
+        chartInstance = createBarChart(ctx, [], []);
+        const insightsContainer = document.getElementById(insightsId);
+        const title = document.getElementById(titleId);
+        const ausBtn = document.getElementById(ausBtnId);
+        const usBtn = document.getElementById(usBtnId);
+
+        function showData(market) {
+            const marketData = data[dataKey][market];
+            updateChart(chartInstance, marketData.labels, marketData.values);
+            title.textContent = marketData.title;
+            insightsContainer.innerHTML = marketData.insights.map(createInsightCard).join('');
+            ausBtn.classList.toggle('btn-active', market === 'aus');
+            usBtn.classList.toggle('btn-active', market === 'us');
+        }
+
+        ausBtn.addEventListener('click', () => showData('aus'));
+        usBtn.addEventListener('click', () => showData('us'));
+        showData('aus');
+    }
+    
+    setupMarketSection('residentialChart', 'residential-insights', 'residential-chart-title', 'res-aus-btn', 'res-us-btn', 'residential', residentialChart);
+    setupMarketSection('commercialChart', 'commercial-insights', 'commercial-chart-title', 'com-aus-btn', 'com-us-btn', 'commercial', commercialChart);
+
+    function setupInsightsSection() {
+        const intentCtx = document.getElementById('intentChart').getContext('2d');
+        intentChart = new Chart(intentCtx, { type: 'doughnut', data: { labels: data.keywordIntent.labels, datasets: [{ data: data.keywordIntent.values, backgroundColor: ['#3B82F6', '#10B981', '#F59E0B', '#6366F1'] }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } } });
+
+        const resonanceCtx = document.getElementById('resonanceChart').getContext('2d');
+        resonanceChart = new Chart(resonanceCtx, { type: 'radar', data: data.messagingResonance, options: { responsive: true, maintainAspectRatio: false, scales: { r: { beginAtZero: true, max: 100 } }, plugins: { legend: { position: 'bottom' } } } });
+
+        const swotContainer = document.getElementById('swot-container');
+        const swotMapping = {
+            strengths: { title: 'Strengths', icon: '💪', color: 'green' },
+            weaknesses: { title: 'Weaknesses', icon: '⚠️', color: 'red' },
+            opportunities: { title: 'Opportunities', icon: '🚀', color: 'blue' },
+            threats: { title: 'Threats', icon: '⚡', color: 'yellow' }
+        };
+        swotContainer.innerHTML = Object.keys(data.swot).map(key => `
+            <div class="swot-quadrant border-${swotMapping[key].color}-200 bg-${swotMapping[key].color}-50">
+                <h4 class="text-lg font-semibold mb-3 text-${swotMapping[key].color}-800 flex items-center"><span class="text-2xl mr-2">${swotMapping[key].icon}</span> ${swotMapping[key].title}</h4>
+                <ul class="space-y-2 list-disc list-inside text-sm text-gray-700">
+                    ${data.swot[key].map(item => `<li>${item}</li>`).join('')}
+                </ul>
+            </div>
+        `).join('');
+    }
+
+    function setupRecommendationsSection() {
+        const tabs = document.querySelectorAll('.strategy-tab');
+        const contentDiv = document.getElementById('strategy-content');
+
+        function showStrategyContent(tab) {
+            const tabData = data.recommendations[tab];
+            contentDiv.innerHTML = `<ul class="space-y-3 list-disc list-inside text-gray-700">${tabData.map(item => `<li>${item}</li>`).join('')}</ul>`;
+            tabs.forEach(t => {
+                const isActive = t.dataset.tab === tab;
+                t.classList.toggle('border-blue-500', isActive);
+                t.classList.toggle('text-blue-600', isActive);
+                t.classList.toggle('border-transparent', !isActive);
+                t.classList.toggle('text-gray-500', !isActive);
+            });
+        }
+
+        tabs.forEach(tab => tab.addEventListener('click', () => showStrategyContent(tab.dataset.tab)));
+        showStrategyContent('aus');
+    }
+
+    function setupNavScroll() {
+        const navLinks = document.querySelectorAll('.nav-link');
+        const sections = document.querySelectorAll('section[id]');
+
+        const observer = new IntersectionObserver((entries) => {
+            let visibleSectionId = null;
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    visibleSectionId = entry.target.id;
+                }
+            });
+
+            navLinks.forEach(link => {
+                link.classList.remove('active');
+                const linkHref = link.getAttribute('href').substring(1);
+                
+                let targetSection = document.getElementById(linkHref);
+                if (targetSection && (targetSection.id === visibleSectionId || targetSection.contains(document.getElementById(visibleSectionId)))) {
+                    link.classList.add('active');
+                }
+            });
+
+        }, { rootMargin: "-40% 0px -60% 0px" });
+
+        sections.forEach(section => {
+            observer.observe(section);
+        });
+    }
+    
+    setupInsightsSection();
+    setupRecommendationsSection();
+    setupNavScroll();
+});
+</script>
+</body>
+</html>
